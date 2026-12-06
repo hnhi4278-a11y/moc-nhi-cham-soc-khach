@@ -212,7 +212,13 @@
           if (ds.length) L.push('  • ' + k[1] + ': ' + ds.map(function (x) { return x.nm + ' ' + fk(x.v); }).join(', '));
         });
       }
-      // (Bỏ dòng tỉ lệ khách book đến: cách tính cũ cho ra 2–11%, sai – chờ xác định đúng cột)
+      var b = bookSalon.filter(function (r) { return sid(r) === sal.id; }), tong = 0, den = 0;
+      b.forEach(function (r) { var sl = num(r.sl_CusBook_day); tong += sl; if (num(r.count_sty_skin) !== 0) den += sl; });
+      if (tong) {
+        var tl = den / tong;
+        L.push((tl < NGUONG_BOOK ? '📅 ⚠️ ' : '📅 ✓ ') + 'Khách book đến: ' + den + '/' + tong + ' (' + pct(tl) + ')' +
+          (tl < NGUONG_BOOK ? ' – ' + (tong - den) + ' khách bỏ book' : ''));
+      }
       // ---- Rating (báo cáo 0005, khoá theo tên salon) ----
       var key = soSalon(sal.ten), sao = [0, 0, 0, 0, 0];
       ratSalon.forEach(function (r) {
@@ -250,5 +256,11 @@
       L.push('');
     });
     txt.textContent = L.join('\n').trim();
+    // Tô màu trên màn hình: số 0 màu đỏ, có số màu xanh (bản chép vẫn là chữ thường)
+    txt.innerHTML = txt.textContent.replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; })
+      .replace(/(UDN|MP|Topup|Book) (\d[\d.,]*k?)/g, function (m, nhan, so) {
+        var khong = /^0k?$/.test(so);
+        return nhan + ' <b style="color:' + (khong ? '#d32f2f' : '#1b8a3a') + '">' + so + '</b>';
+      });
   }).catch(function (e) { txt.textContent = '❌ Lỗi: ' + e; });
 })();
