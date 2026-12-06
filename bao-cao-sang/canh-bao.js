@@ -188,7 +188,9 @@
       [['st', '✂️ Stylist (UDN · MP · Book)', ['udn', 'mp', 'book']], ['sk', '💆 Skinner (MP · Topup · Book)', ['mp', 'topup', 'book']]].forEach(function (g) {
         var rows = Object.keys(nv).filter(function (id) { return role(id) === g[0]; })
           .map(function (id) { return dong(id, g[2]); });
-        var vang = rows.filter(function (r) { return !r.di && r.co; }).map(function (r) { return r.nm; });
+        var coTen = {};
+        rows.forEach(function (r) { if (r.di) coTen[r.nm.toLowerCase()] = 1; });
+        var vang = rows.filter(function (r) { return !r.di && r.co && !coTen[r.nm.toLowerCase()]; }).map(function (r) { return r.nm; });
         rows = rows.filter(function (r) { return r.di; }).sort(function (a, b) { return b.canh - a.canh; });
         L.push(g[1]);
         if (!rows.length) L.push('(không có số)');
@@ -210,13 +212,7 @@
           if (ds.length) L.push('  • ' + k[1] + ': ' + ds.map(function (x) { return x.nm + ' ' + fk(x.v); }).join(', '));
         });
       }
-      var b = bookSalon.filter(function (r) { return sid(r) === sal.id; }), tong = 0, den = 0;
-      b.forEach(function (r) { var sl = num(r.sl_CusBook_day); tong += sl; if (num(r.count_sty_skin) !== 0) den += sl; });
-      if (tong) {
-        var tl = den / tong;
-        L.push((tl < NGUONG_BOOK ? '📅 ⚠️ ' : '📅 ✓ ') + 'Khách book đến: ' + den + '/' + tong + ' (' + pct(tl) + ')' +
-          (tl < NGUONG_BOOK ? ' – ' + (tong - den) + ' khách bỏ book' : ''));
-      }
+      // (Bỏ dòng tỉ lệ khách book đến: cách tính cũ cho ra 2–11%, sai – chờ xác định đúng cột)
       // ---- Rating (báo cáo 0005, khoá theo tên salon) ----
       var key = soSalon(sal.ten), sao = [0, 0, 0, 0, 0];
       ratSalon.forEach(function (r) {
